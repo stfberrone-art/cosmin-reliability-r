@@ -1,12 +1,12 @@
 # reliability_meta_analysis.R
-# COSMIN-style meta-analysis for RELIABILITY (ICC, Pearson, Spearman, Kappa)
+# COSMIN meta-analysis for RELIABILITY (ICC, Pearson, Spearman, Kappa)
 # - Reads the "Reliability" sheet from the Excel template
 # - Runs separate random-effects meta-analyses by coefficient type
 # - Uses Fisher's z for correlations and back-transforms pooled estimates to r
 # - Produces labeled forest plots with study slab = author_year
 #
 # Usage:
-# 1) Copy this code into a new R script in RStudio (e.g., reliability_meta_analysis.R)
+# 1) Copy this code into a new R script in RStudio
 # 2) Run the script. It will load your Excel automatically.
 
 ensure_pkg <- function(pkg) {
@@ -21,13 +21,13 @@ ensure_pkg("metafor")
 library(readxl)
 library(metafor)
 
-# --- Load your Excel file ---------------------------------------------------
+#  Load your Excel file 
 xlsx_path <- "C:/Users/39349/Downloads/reliability_template_v2.xlsx"
 message("Reading Excel file: ", xlsx_path)
 
 dat <- readxl::read_xlsx(xlsx_path, sheet = "Reliability", skip = 1)
 
-# --- Normalize column names --------------------------------------------------
+#  Normalize column names 
 # Expected headers (case-insensitive):
 #   author_year | type (ICC, Pearson, Spearman, Kappa) | value | variance | n
 cn <- tolower(names(dat))
@@ -42,7 +42,7 @@ if (length(missing) > 0) {
        "\nThe template expects at least: author_year, type, value; plus variance and n.")
 }
 
-# --- Coercions & basic cleaning ---------------------------------------------
+# basic data cleaning 
 # Drop fully empty rows across the key columns
 key_cols <- intersect(required, names(dat))
 dat <- dat[apply(dat[, key_cols, drop=FALSE], 1, function(r) !all(is.na(r))), , drop=FALSE]
@@ -62,7 +62,7 @@ if (length(bad_types) > 0) {
        "\nAllowed values are: ICC, Pearson, Spearman, Kappa (not case-sensitive).")
 }
 
-# --- Helper: build yi/vi for metafor by type --------------------------------
+# build yi/vi for metafor by type 
 build_effects <- function(d, type) {
   d <- d[d$type == type, , drop=FALSE]
   if (nrow(d) == 0) return(NULL)
@@ -89,7 +89,7 @@ build_effects <- function(d, type) {
   }
 }
 
-# --- Runner: meta-analysis per type -----------------------------------------
+# Runner: meta-analysis per type 
 run_meta_for_type <- function(d, type) {
   eff <- build_effects(d, type)
   if (is.null(eff)) return(invisible(NULL))
@@ -152,7 +152,7 @@ run_meta_for_type <- function(d, type) {
   invisible(res)
 }
 
-# --- Run the analyses found in the file -------------------------------------
+# Run the analyses found in the file 
 types_present <- intersect(allowed_types, unique(dat$type))
 if (length(types_present) == 0) stop("No valid 'type' values found in the 'Reliability' sheet.")
 
