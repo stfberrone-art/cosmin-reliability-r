@@ -22,9 +22,8 @@ library(readxl)
 library(metafor)
 
 #  Load your Excel file 
-xlsx_path <- "C:/Users/39349/Downloads/reliability_template_v2.xlsx"
-message("Reading Excel file: ", xlsx_path)
-
+message("Select the completed Excel .xlsx file (with the 'Reliability' sheet)…")
+xlsx_path <- file.choose()
 dat <- readxl::read_xlsx(xlsx_path, sheet = "Reliability", skip = 1)
 
 #  Normalize column names 
